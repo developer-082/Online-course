@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} - Darslar - Online Kurs{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <a href="{% url 'course' course.pk %}" class="btn btn-secondary btn-sm mb-3">← Kursga qaytish</a>
+        
+        <h1>{{ course.title }} - 📚 Darslar</h1>
+    </div>
+</div>
+
+{% if lessons %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>📌 Dars nomі</th>
+                    <th>📅 Yaratilgan</th>
+                    <th>🎥 Video</th>
+                    <th>🔧 Amallar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lesson in lessons %}
+                    <tr>
+                        <td>
+                            <strong>{{ lesson.title }}</strong><br>
+                            <small class="text-muted">{{ lesson.description|truncatewords:10 }}</small>
+                        </td>
+                        <td>{{ lesson.created_at|date:"d-M Y" }}</td>
+                        <td>
+                            {% if lesson.video_url %}
+                                <span class="badge bg-info">✓ Mavjud</span>
+                            {% else %}
+                                <span class="badge bg-secondary">✗ Yo'q</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'lesson_update' course.pk lesson.pk %}" class="btn btn-warning btn-sm">
+                                Tahrirlash
+                            </a>
+                            <a href="{% url 'lesson_delete' course.pk lesson.pk %}" class="btn btn-danger btn-sm">
+                                O'chirish
+                            </a>
+                            <a href="{% url 'lesson' course.pk lesson.pk %}" class="btn btn-info btn-sm">
+                                👁️ Ko'rish
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        📚 Hozircha darslar yo'q.
+    </div>
+{% endif %}
+{% endblock %}

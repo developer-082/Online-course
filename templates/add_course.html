@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form %}Kurs qo'shish{% else %}Kurs tahrirlash{% endif %} - Online Kurs{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <h1>{% if course %}✏️ Kurs tahrirlash{% else %}➕ Yangi kurs qo'shish{% endif %}</h1>
+
+        <form method="post" enctype="multipart/form-data" class="mt-4">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label for="{{ form.title.id_for_label }}" class="form-label">📌 Kurs nomi</label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.title.errors }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label for="{{ form.description.id_for_label }}" class="form-label">📝 Kurs izohi</label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.description.errors }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-check mb-3">
+                <label for="{{ form.is_active.id_for_label }}" class="form-check-label">
+                    {{ form.is_active }}
+                    🟢 Faol kurs
+                </label>
+                <small class="form-text text-muted d-block mt-2">
+                    Faol bo'lmagan kurs o'quvchilar uchun ko'rinmaydi
+                </small>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success">
+                    {% if course %}💾 Saqlash{% else %}✅ Qo'shish{% endif %}
+                </button>
+                <a href="{% url 'home' %}" class="btn btn-secondary">🔙 Orqaga</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

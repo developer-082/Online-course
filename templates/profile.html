@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ user.get_full_name }} - Profil - Online Kurs{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h1 class="mb-2">{{ user.first_name }} {{ user.last_name }}</h1>
+                        <p class="text-muted mb-1">
+                            <strong>Foydalanuvchi nomi:</strong> @{{ user.username }}
+                        </p>
+                        <p class="text-muted mb-1">
+                            <strong>Rol:</strong> 
+                            {% if user.role == 'teacher' %}
+                                <span class="badge bg-primary">👨‍🏫 O'qituvchi</span>
+                            {% else %}
+                                <span class="badge bg-success">👨‍🎓 O'quvchi</span>
+                            {% endif %}
+                        </p>
+                        <p class="text-muted">
+                            <strong>Biz bilan:</strong> 
+                            {% now "Y-m-d" as today %}
+                            {% with joined_date=user.added_at|date:"Y-m-d" %}
+                                {{ user.added_at|date:"d-M Y" }} dan beri
+                            {% endwith %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="mb-4">
+            {% if user.role == 'teacher' %}
+                📚 O'qituvchining Kurslari
+            {% else %}
+                📚 Ro'yxatdan O'tilgan Kurslar
+            {% endif %}
+        </h2>
+    </div>
+</div>
+
+{% if courses %}
+    <div class="row">
+        {% for course in courses %}
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ course.title }}</h5>
+                        <p class="card-text text-muted">{{ course.description|truncatewords:20 }}</p>
+                        <div class="mb-3">
+                            {% if user.role == 'teacher' %}
+                                <small class="text-muted d-block">📚 Darslar: <strong>{{ course.lessons.count }}</strong></small>
+                                <small class="text-muted d-block">👥 O'quvchilar: <strong>{{ course.students.count }}</strong></small>
+                            {% else %}
+                                <small class="text-muted d-block">👨‍🏫 O'qituvchi: {{ course.owner.get_full_name }}</small>
+                                <small class="text-muted d-block">📚 Darslar: <strong>{{ course.lessons.count }}</strong></small>
+                            {% endif %}
+                            <small class="text-muted d-block">📅 {{ course.created_at|date:"d-M Y" }}</small>
+                        </div>
+                        <a href="{% url 'course' course.pk %}" class="btn btn-primary btn-sm w-100">
+                            Ko'rish
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        {% if user.role == 'teacher' %}
+            📚 Hozircha kurslari yo'q.
+        {% else %}
+            📚 Siz hali hech qaysi kursga yozilmagansiz.
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

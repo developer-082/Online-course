@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Qidirish - Online Kurs{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-md-12">
+        <h1>🔍 Qidirish Natijalari: {{ query }}</h1>
+    </div>
+</div>
+
+<!-- ACCOUNTS SECTION -->
+<div class="row mb-5">
+    <div class="col-md-12">
+        <h3>👤 Foydalanuvchilar</h3>
+    </div>
+</div>
+
+{% if accounts %}
+    <div class="row mb-5">
+        {% for account in accounts %}
+            <div class="col-md-6 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5 class="card-title">
+                                    <a href="{% url 'profile' account.pk %}" class="text-dark text-decoration-none">
+                                        {{ account.get_full_name }}
+                                    </a>
+                                </h5>
+                                <p class="text-muted mb-2">@{{ account.username }}</p>
+                                <p class="text-muted">
+                                    {% if account.role == 'teacher' %}
+                                        <span class="badge bg-primary">👨‍🏫 O'qituvchi</span>
+                                    {% else %}
+                                        <span class="badge bg-success">👨‍🎓 O'quvchi</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        <a href="{% url 'profile' account.pk %}" class="btn btn-primary btn-sm">
+                            Profilga o'tish
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info mb-5">
+        👤 Hech qanday foydalanuvchi topilmadi.
+    </div>
+{% endif %}
+
+<!-- COURSES SECTION -->
+<div class="row mb-5">
+    <div class="col-md-12">
+        <h3>📚 Kurslar</h3>
+    </div>
+</div>
+
+{% if courses %}
+    <div class="row mb-5">
+        {% for course in courses %}
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ course.title }}</h5>
+                        <p class="card-text text-muted">{{ course.description|truncatewords:20 }}</p>
+                        <div class="mb-3">
+                            <small class="text-muted d-block">
+                                👨‍🏫 <a href="{% url 'profile' course.owner.pk %}" class="text-muted text-decoration-none">{{ course.owner.get_full_name }}</a>
+                            </small>
+                            <small class="text-muted d-block">📚 Darslar: <strong>{{ course.lessons.count }}</strong></small>
+                            <small class="text-muted d-block">👥 O'quvchilar: <strong>{{ course.students.count }}</strong></small>
+                            <small class="text-muted d-block">📅 {{ course.created_at|date:"d-M Y" }}</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'course' course.pk %}" class="btn btn-primary btn-sm flex-grow-1">
+                                Ko'rish
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info mb-5">
+        📚 Hech qanday kurs topilmadi.
+    </div>
+{% endif %}
+
+<!-- LESSONS SECTION -->
+<div class="row mb-5">
+    <div class="col-md-12">
+        <h3>📖 Darslar</h3>
+    </div>
+</div>
+
+{% if lessons %}
+    <div class="row">
+        {% for lesson in lessons %}
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <small class="badge bg-secondary">{{ lesson.course.title }}</small>
+                        </div>
+                        <h5 class="card-title">{{ lesson.title }}</h5>
+                        <p class="card-text text-muted">{{ lesson.description|truncatewords:25 }}</p>
+                        <div class="mb-3">
+                            <small class="text-muted d-block">
+                                👨‍🏫 <a href="{% url 'profile' lesson.owner.pk %}" class="text-muted text-decoration-none">{{ lesson.owner.get_full_name }}</a>
+                            </small>
+                            <small class="text-muted d-block">📅 {{ lesson.created_at|date:"d-M Y" }}</small>
+                            {% if lesson.video_url %}
+                                <small class="badge bg-info">▶️ Video mavjud</small>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'lesson' lesson.course.pk lesson.pk %}" class="btn btn-primary btn-sm">
+                            Darsni ko'rish
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        📖 Hech qanday dars topilmadi.
+    </div>
+{% endif %}
+
+{% if not accounts and not courses and not lessons and query %}
+    <div class="alert alert-warning">
+        ⚠️ "<strong>{{ query }}</strong>" uchun hech qanday natija topilmadi. Iltimos, boshqa kalit so'zni sinab ko'ring.
+    </div>
+{% endif %}
+{% endblock %}

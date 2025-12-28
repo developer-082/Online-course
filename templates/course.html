@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} - Online Kurs{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>{{ course.title }}</h1>
+        <p class="text-muted">👨‍🏫 O'qituvchi: <a href="{% url 'profile' course.owner.pk %}" class="text-muted text-decoration-none">{{ course.owner.get_full_name }}</a></p>
+        <p class="lead">{{ course.description }}</p>
+        
+        {% if user == course.owner %}
+            <div class="btn-group mb-3" role="group">
+                <a href="{% url 'course_update' course.pk %}" class="btn btn-warning">
+                    ✏️ Tahrirlash
+                </a>
+                <a href="{% url 'list_lessons' course.pk %}" class="btn btn-info">
+                    📚 Darslarni boshqarish
+                </a>
+                {% if course.is_active %}
+                <a href="{% url 'lesson_create' course.pk %}" class="btn btn-danger">
+                    ✅ Yangi dars qo'shish
+                </a>
+                {% else %}
+                {% endif %}
+            </div>
+        {% else %}
+            {% if user in course.students.all %}
+                <div class="btn-group mb-3" role="group">
+                    <a href="{% url 'list_lessons' course.pk %}" class="btn btn-primary">
+                        📚 Darslarni ko'rish
+                    </a>
+                    <a href="{% url 'unenroll_course' course.pk %}" class="btn btn-danger">
+                        ❌ Kursdan chiqish
+                    </a>
+                </div>
+            {% else %}
+                <a href="{% url 'enroll_course' course.pk %}" class="btn btn-success mb-3">
+                    ✅ Kursga yozilish
+                </a>
+            {% endif %}
+        {% endif %}
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">📊 Ma'lumotlar</h5>
+                <ul class="list-unstyled">
+                    <li><strong>Holati:</strong> 
+                        {% if course.is_active %}
+                            <span class="badge bg-success">Faol</span>
+                        {% else %}
+                            <span class="badge bg-danger">Nofaol</span>
+                        {% endif %}
+                    </li>
+                    <li><strong>Darslar soni:</strong> {{ course.lessons.count }}</li>
+                    <li><strong>O'quvchilar soni:</strong> {{ course.students.count }}</li>
+                    <li><strong>Yaratilgan:</strong> {{ course.created_at|date:"d-M Y" }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <h3>📚 Darslar</h3>
+        {% if course.lessons.all %}
+            <div class="list-group">
+                {% for lesson in course.lessons.all %}
+                    <a href="{% url 'lesson' course.pk lesson.pk %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">{{ lesson.title }}</h5>
+                            <small>{{ lesson.created_at|date:"d-M Y" }}</small>
+                        </div>
+                        <p class="mb-1">{{ lesson.description|truncatewords:15 }}</p>
+                        {% if lesson.video_url %}
+                            <small class="text-muted">▶️ Video mavjud</small>
+                        {% endif %}
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                📚 Hozircha darslar yo'q.
+                {% if user == course.owner %}
+                    <a href="{% url 'lesson_create' course.pk %}">Dars qo'shish</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
